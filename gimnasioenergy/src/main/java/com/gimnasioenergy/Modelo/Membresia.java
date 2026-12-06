@@ -1,86 +1,103 @@
 package com.gimnasioenergy.Modelo;
 
-public abstract class Membresia 
-{   
+public abstract class Membresia implements GeneradorDetalleCobro
+{
+    private Integer mem;
+    private String codigo;
+    private String estado;
+    private Double precio_base;
+    private Integer meses;
+    private Socio socio;
 
-    public Membresia(String mem, String codigo, String estado, Double precio_base, Integer meses) {
-        this.mem = mem;
-        this.codigo = codigo;
-        this.estado = estado;
-        this.precio_base = precio_base;
-        this.meses = meses;
-    }
-
-    public Membresia(String codigo, String estado, Double precio_base, Integer meses) 
+    public Membresia(String codigo, String estado, Double precio_base, Integer meses, Socio socio)
     {
         this.codigo = codigo;
         this.estado = estado;
         this.precio_base = precio_base;
         this.meses = meses;
+        this.socio = socio;
     }
 
-    private String mem;
+    public Membresia(Integer mem, String codigo, String estado, Double precio_base, Integer meses, Socio socio)
+    {
+        this.mem = mem;
+        this.codigo = codigo;
+        this.estado = estado;
+        this.precio_base = precio_base;
+        this.meses = meses;
+        this.socio = socio;
+    }
 
-    private String codigo;
-
-    private String estado;
-
-    private Double precio_base;
-
-    private Integer meses;
-
-    public String getMem() 
+    public Integer getMem()
     {
         return mem;
     }
 
-    public void setMem(String mem) 
+    public void setMem(Integer mem)
     {
         this.mem = mem;
     }
-    
-    public String getCodigo() 
+
+    public String getCodigo()
     {
         return codigo;
     }
 
-    public void setCodigo(String codigo) 
+    public void setCodigo(String codigo)
     {
         this.codigo = codigo;
     }
 
-    public String getEstado() 
+    public String getEstado()
     {
         return estado;
     }
 
-    public void setEstado(String estado) 
+    public void setEstado(String estado)
     {
         this.estado = estado;
     }
 
-    public Double getPrecio_base() 
+    public Double getPrecio_base()
     {
         return precio_base;
     }
 
-    public void setPrecio_base(Double precio_base) 
+    public void setPrecio_base(Double precio_base)
     {
         this.precio_base = precio_base;
     }
 
-    public Integer getMeses() 
+    public Integer getMeses()
     {
         return meses;
     }
 
-    public void setMeses(Integer meses) 
+    public void setMeses(Integer meses)
     {
         this.meses = meses;
     }
 
+    public Socio getSocio()
+    {
+        return socio;
+    }
+
+    public void setSocio(Socio socio)
+    {
+        this.socio = socio;
+    }
+
     public abstract String getTipo();
-    
+
     public abstract Double calcularMensualidad();
 
+    @Override
+    public String generarDetalleCobro()
+    {
+        return "Codigo: " + getCodigo()
+                + " | Plan: " + getTipo()
+                + " | Mensualidad: $" + calcularMensualidad()
+                + " | Meses: " + getMeses();
+    }
 }

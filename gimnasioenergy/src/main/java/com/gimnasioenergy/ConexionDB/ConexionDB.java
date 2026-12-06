@@ -7,7 +7,7 @@ import java.sql.SQLException;
 public class ConexionDB 
 {
     
-    private final String USER = "desarrollador_hogarYA";
+    private final String USER = "usuario_desarrollador";
 
     private final String CONTRA = "123456";
 
