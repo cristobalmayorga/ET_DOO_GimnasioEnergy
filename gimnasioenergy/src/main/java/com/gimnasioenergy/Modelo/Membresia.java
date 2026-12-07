@@ -100,4 +100,27 @@ public abstract class Membresia implements GeneradorDetalleCobro
                 + " | Mensualidad: $" + calcularMensualidad()
                 + " | Meses: " + getMeses();
     }
+
+    /* Getters para que cuando se le ponga a una tabla la clase Membresia, poder mostrar todos los valores de esta */
+
+    public Integer getSocio_id()
+    {   
+        return socio.getId();
+    }
+
+    public String getSocio_rut()
+    {
+        return socio.getRut();
+    }
+
+    public String getSocio_nombre()
+    {
+        return socio.getNombre();
+    }
+
+    public String getSocio_correo()
+    {
+        return socio.getCorreo();
+    }
+ 
 }

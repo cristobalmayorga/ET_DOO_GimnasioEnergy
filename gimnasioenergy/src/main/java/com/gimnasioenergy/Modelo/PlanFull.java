@@ -57,4 +57,17 @@ public class PlanFull extends Membresia
 
         return total;
     }
+
+    /* Se agregan Getter para evitar errores dentro del programa al cargar los datos */
+
+    public Integer getDias_por_semana()
+    {
+        return 0;
+    }
+
+    public Boolean getAcceso_casillero()
+    {
+        return false;
+    }
+
 }

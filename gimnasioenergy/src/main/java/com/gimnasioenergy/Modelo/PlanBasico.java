@@ -57,4 +57,17 @@ public class PlanBasico extends Membresia
 
         return total;
     }
+
+    /* Se agregan Getter para evitar errores al cargar los datos de la tabla */
+
+    public Integer getClases_grupales()
+    {
+        return 0;
+    }
+
+    public Boolean getEntrenador_personal()
+    {
+        return false;
+    }
+
 }

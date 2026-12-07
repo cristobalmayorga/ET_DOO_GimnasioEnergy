@@ -1,25 +1,25 @@
 package com.gimnasioenergy.DAO;
 
-import com.gimnasioenergy.ConexionDB.ConexionDB;
-import com.gimnasioenergy.Modelo.Membresia;
-import com.gimnasioenergy.Modelo.PlanBasico;
-import com.gimnasioenergy.Modelo.PlanFull;
-import com.gimnasioenergy.Modelo.Socio;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-public class MembresiaDAOOracle implements MembresiaDAO
+import com.gimnasioenergy.ConexionDB.ConexionDB;
+import com.gimnasioenergy.Modelo.Membresia;
+import com.gimnasioenergy.Modelo.PlanBasico;
+import com.gimnasioenergy.Modelo.PlanFull;
+import com.gimnasioenergy.Modelo.Socio;
+
+public class MembresiaDAOoracle implements MembresiaDAO
 {
-    private ConexionDB conexion = new ConexionDB();
+    private final ConexionDB conexion = new ConexionDB();
 
     @Override
     public boolean guardar(Membresia membresia)
     {
-        String sql = "INSERT INTO membresias (codigo, estado, precio_base, meses, tipo, socio_id) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "insert into membresias (codigo, estado, precio_base, meses, tipo, id_socio) VALUES (?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = conexion.getConnection())
         {
@@ -61,7 +61,7 @@ public class MembresiaDAOOracle implements MembresiaDAO
                 {
                     PlanBasico basico = (PlanBasico) membresia;
 
-                    String sqlBasico = "INSERT INTO plan_basico (membresia_id, dias_por_semana, acceso_casillero) VALUES (?, ?, ?)";
+                    String sqlBasico = "insert into plan_basico (membresia_id, dias_por_semana, acceso_casillero) VALUES (?, ?, ?)";
 
                     try (PreparedStatement psBasico = conn.prepareStatement(sqlBasico))
                     {
@@ -76,7 +76,7 @@ public class MembresiaDAOOracle implements MembresiaDAO
                 {
                     PlanFull full = (PlanFull) membresia;
 
-                    String sqlFull = "INSERT INTO plan_full (membresia_id, clases_grupales, entrenador_personal) VALUES (?, ?, ?)";
+                    String sqlFull = "insert into plan_full (membresia_id, clases_grupales, entrenador_personal) VALUES (?, ?, ?)";
 
                     try (PreparedStatement psFull = conn.prepareStatement(sqlFull))
                     {
@@ -104,9 +104,9 @@ public class MembresiaDAOOracle implements MembresiaDAO
                 throw e;
             }
         }
-        catch (SQLException e)
+        catch (SQLException sqlException)
         {
-            System.out.println("Error al guardar membresia: " + e.getMessage());
+            System.out.println("ERROR dentro de membresiaDAOOracle: " + sqlException.getMessage());
             return false;
         }
     }
