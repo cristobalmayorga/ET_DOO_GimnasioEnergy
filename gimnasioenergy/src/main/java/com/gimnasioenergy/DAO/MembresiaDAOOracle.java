@@ -121,7 +121,7 @@ public class MembresiaDAOOracle implements MembresiaDAO
                    + "b.dias_por_semana, b.acceso_casillero, "
                    + "f.clases_grupales, f.entrenador_personal "
                    + "FROM membresias m "
-                   + "INNER JOIN socios s ON m.socio_id = s.id "
+                   + "INNER JOIN socios s ON m.id_socio = s.id "
                    + "LEFT JOIN plan_basico b ON m.id = b.membresia_id "
                    + "LEFT JOIN plan_full f ON m.id = f.membresia_id "
                    + "ORDER BY m.id ASC";
@@ -190,7 +190,7 @@ public class MembresiaDAOOracle implements MembresiaDAO
     @Override
     public boolean actualizar(Membresia membresia)
     {
-        String sql = "UPDATE membresias SET estado = ?, precio_base = ?, meses = ?, socio_id = ? WHERE id = ? AND tipo = ?";
+        String sql = "UPDATE membresias SET estado = ?, precio_base = ?, meses = ?, id_socio = ? WHERE id = ? AND tipo = ?";
 
         try (Connection conn = conexion.getConnection())
         {
