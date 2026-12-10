@@ -46,7 +46,7 @@ public class PlanFull extends Membresia
     }
 
     @Override
-    public Double calcularMensualidad()
+    public Double getCalcularMensualidad()
     {
         Double total = getPrecio_base() + clases_grupales * 1500;
 

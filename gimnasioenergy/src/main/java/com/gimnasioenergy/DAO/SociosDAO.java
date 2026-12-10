@@ -2,6 +2,7 @@ package com.gimnasioenergy.DAO;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
@@ -12,9 +13,8 @@ public class SociosDAO
 {
     ConexionDB cDB = new ConexionDB();
 
-    public ArrayList<String> addSocio(Socio socio) throws SQLException
+    public boolean addSocio(Socio socio) throws SQLException
     {   
-        ArrayList<String> errores = new ArrayList<>();
 
         final String sql_statement = "insert into socios(rut, nombre, correo) values (?, ?, ?)";
 
@@ -22,7 +22,7 @@ public class SociosDAO
 
         if (con == null)
         {
-            return null;
+            return false;
         }
 
         String rut = socio.getRut();
@@ -40,30 +40,63 @@ public class SociosDAO
 
             ps.executeUpdate();
 
-            return errores;
+            return true;
         } 
         catch (SQLException sqlError) 
         {
-            if (sqlError.getErrorCode() == 1)
-            {   
-                String error = sqlError.getMessage().toLowerCase();
-
-                if (error.contains("uq_socios_rut"))
-                {
-                    errores.add("El rut introducido se encuentra registrado.");
-                }
-                else if (error.contains("uq_socios_correo"))
-                {
-                    errores.add("El correo introducido se encuentra registrado");
-                }
-
-                return errores;
-            }
-
-            return errores;
+            System.out.println("Error dentro de SociosDAO en addSocio: " + sqlError.getMessage());
+            return false;
         }
     }
+    
+    public ArrayList<Socio> getAllSocios() throws SQLException
+    {
+        Connection con = cDB.getConnection();
 
+        ArrayList<Socio> lista_socios = new ArrayList<>();
+
+        final String sql_statement = "select * from socios order by id asc";
+
+        if (con == null)
+        {
+            return null;
+        }
+
+        Integer id;
+        String rut;
+        String nombre;
+        String correo;
+
+        try 
+        (
+            PreparedStatement ps = con.prepareStatement(sql_statement);
+            ResultSet rs = ps.executeQuery();
+        ) 
+        {
+            while (rs.next())
+            {
+                id = rs.getInt(1);
+                rut = rs.getString(2);
+                nombre = rs.getString(3);
+                correo = rs.getString(4);
+
+                Socio s = new Socio(id, rut, nombre, correo);
+
+                lista_socios.add(s);
+
+            }
+
+            return lista_socios;
+        } 
+        catch (SQLException sqlException) 
+        {
+            System.out.println("Error dentro de SociosDAO en getAllSocios: " + sqlException.getMessage());
+            return null;
+        }
+
+
+    }
+    
     public void eliminarSocio(Integer id_db) throws SQLException
     {
 
@@ -87,6 +120,38 @@ public class SociosDAO
         catch (Exception e) 
         {
             return;
+        }
+    }
+
+    public Integer obtenerSiguienteID() throws SQLException
+    {
+        Connection con = cDB.getConnection();
+
+        final String sql_statement = "select nvl(max(id), 0) + 1 from socios";
+        if (con == null)
+        {
+            return -1;
+        }
+
+        Integer id;
+
+        try 
+        (
+            PreparedStatement ps = con.prepareStatement(sql_statement);
+            ResultSet rs = ps.executeQuery();
+
+        ) 
+        {
+            rs.next();
+            id = rs.getInt(1);
+
+            return id;
+            
+        } 
+        catch (SQLException sqlError) 
+        {
+            System.out.println("Error dentro de SociosDAO en obtenerSiguienteID: " + sqlError.getMessage());
+            return -1;
         }
     }
 }

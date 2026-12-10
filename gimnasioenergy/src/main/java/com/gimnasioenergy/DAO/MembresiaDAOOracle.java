@@ -181,6 +181,7 @@ public class MembresiaDAOoracle implements MembresiaDAO
         catch (SQLException e)
         {
             System.out.println("Error al listar membresias: " + e.getMessage());
+            return null;
         }
 
         return lista;

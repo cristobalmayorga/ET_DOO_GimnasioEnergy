@@ -46,7 +46,7 @@ public class PlanBasico extends Membresia
     }
 
     @Override
-    public Double calcularMensualidad()
+    public Double getCalcularMensualidad()
     {
         Double total = getPrecio_base() + dias_por_semana * 1000;
 

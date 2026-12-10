@@ -90,14 +90,14 @@ public abstract class Membresia implements GeneradorDetalleCobro
 
     public abstract String getTipo();
 
-    public abstract Double calcularMensualidad();
+    public abstract Double getCalcularMensualidad();
 
     @Override
     public String generarDetalleCobro()
     {
         return "Codigo: " + getCodigo()
                 + " | Plan: " + getTipo()
-                + " | Mensualidad: $" + calcularMensualidad()
+                + " | Mensualidad: $" + getCalcularMensualidad()
                 + " | Meses: " + getMeses();
     }
 

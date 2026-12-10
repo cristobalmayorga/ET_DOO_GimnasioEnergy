@@ -13,7 +13,8 @@ create table socios
     constraint uq_socio_correo unique(correo)
 
 );
-
+drop table socios cascade constraint;
+select nvl(max(id), 0) + 1 from socios;
 create table membresias
 (
     id numeric generated always as identity primary key,
@@ -80,3 +81,7 @@ create table plan_full
     constraint chk_plan_full_entrenador_personal check (entrenador_personal in (1, 0))
 
 );
+
+insert into socios(rut, nombre, correo) values ('1234567-9', 'Jose manue de la Mercedes', 'juane12lito@gmail.com');
+
+select * from socios;

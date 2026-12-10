@@ -228,7 +228,7 @@ public class MembresiaController
 
         for (Membresia m : gestion.obtenerTodos())
         {
-            total = total + m.calcularMensualidad();
+            total = total + m.getCalcularMensualidad();
         }
 
         return total;
