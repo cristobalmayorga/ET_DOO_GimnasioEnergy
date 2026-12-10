@@ -9,149 +9,105 @@ import java.util.ArrayList;
 import com.gimnasioenergy.ConexionDB.ConexionDB;
 import com.gimnasioenergy.Modelo.Socio;
 
-public class SociosDAO 
+public class SociosDAO
 {
-    ConexionDB cDB = new ConexionDB();
+    private ConexionDB cDB = new ConexionDB();
 
     public boolean addSocio(Socio socio) throws SQLException
-    {   
-
-        final String sql_statement = "insert into socios(rut, nombre, correo) values (?, ?, ?)";
-
-        Connection con = cDB.getConnection();
-
-        if (con == null)
-        {
-            return false;
-        }
-
-        String rut = socio.getRut();
-        String nombre = socio.getNombre();
-        String correo = socio.getCorreo();
-
-        try 
-        (
-            PreparedStatement ps = con.prepareStatement(sql_statement);
-        ) 
-        {
-            ps.setString(1, rut);
-            ps.setString(2, nombre);
-            ps.setString(3, correo);
-
-            ps.executeUpdate();
-
-            return true;
-        } 
-        catch (SQLException sqlError) 
-        {
-            System.out.println("Error dentro de SociosDAO en addSocio: " + sqlError.getMessage());
-            return false;
-        }
-    }
-    
-    public ArrayList<Socio> getAllSocios() throws SQLException
     {
-        Connection con = cDB.getConnection();
+        String sql = "INSERT INTO socios (rut, nombre, correo) VALUES (?, ?, ?)";
 
-        ArrayList<Socio> lista_socios = new ArrayList<>();
-
-        final String sql_statement = "select * from socios order by id asc";
-
-        if (con == null)
+        try (Connection con = cDB.getConnection())
         {
-            return null;
-        }
-
-        Integer id;
-        String rut;
-        String nombre;
-        String correo;
-
-        try 
-        (
-            PreparedStatement ps = con.prepareStatement(sql_statement);
-            ResultSet rs = ps.executeQuery();
-        ) 
-        {
-            while (rs.next())
+            if (con == null)
             {
-                id = rs.getInt(1);
-                rut = rs.getString(2);
-                nombre = rs.getString(3);
-                correo = rs.getString(4);
-
-                Socio s = new Socio(id, rut, nombre, correo);
-
-                lista_socios.add(s);
-
+                return false;
             }
 
-            return lista_socios;
-        } 
-        catch (SQLException sqlException) 
-        {
-            System.out.println("Error dentro de SociosDAO en getAllSocios: " + sqlException.getMessage());
-            return null;
-        }
+            try (PreparedStatement ps = con.prepareStatement(sql))
+            {
+                ps.setString(1, socio.getRut());
+                ps.setString(2, socio.getNombre());
+                ps.setString(3, socio.getCorreo());
 
-
-    }
-    
-    public void eliminarSocio(Integer id_db) throws SQLException
-    {
-
-        Connection con = cDB.getConnection();
-
-        final String sql_statement = "delete from socios where id = ?";
-
-        if (con == null)
-        {
-            return;
-        }
-
-        try 
-        (
-            PreparedStatement ps = con.prepareStatement(sql_statement);
-        ) 
-        {
-            ps.setInt(1, id_db);
-            ps.executeUpdate();
-        } 
-        catch (Exception e) 
-        {
-            return;
+                return ps.executeUpdate() > 0;
+            }
         }
     }
 
-    public Integer obtenerSiguienteID() throws SQLException
+    public ArrayList<Socio> getAllSocios() throws SQLException
     {
-        Connection con = cDB.getConnection();
+        ArrayList<Socio> lista_socios = new ArrayList<>();
 
-        final String sql_statement = "select nvl(max(id), 0) + 1 from socios";
-        if (con == null)
+        String sql = "SELECT * FROM socios ORDER BY id ASC";
+
+        try (Connection con = cDB.getConnection())
         {
-            return -1;
+            if (con == null)
+            {
+                throw new SQLException("No se pudo conectar a Oracle.");
+            }
+
+            try (PreparedStatement ps = con.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery())
+            {
+                while (rs.next())
+                {
+                    Socio socio = new Socio(
+                        rs.getInt("id"),
+                        rs.getString("rut"),
+                        rs.getString("nombre"),
+                        rs.getString("correo")
+                    );
+
+                    lista_socios.add(socio);
+                }
+            }
         }
 
-        Integer id;
+        return lista_socios;
+    }
 
-        try 
-        (
-            PreparedStatement ps = con.prepareStatement(sql_statement);
-            ResultSet rs = ps.executeQuery();
+    public boolean actualizarSocio(Socio socio) throws SQLException
+    {
+        String sql = "UPDATE socios SET rut = ?, nombre = ?, correo = ? WHERE id = ?";
 
-        ) 
+        try (Connection con = cDB.getConnection())
         {
-            rs.next();
-            id = rs.getInt(1);
+            if (con == null)
+            {
+                return false;
+            }
 
-            return id;
-            
-        } 
-        catch (SQLException sqlError) 
+            try (PreparedStatement ps = con.prepareStatement(sql))
+            {
+                ps.setString(1, socio.getRut());
+                ps.setString(2, socio.getNombre());
+                ps.setString(3, socio.getCorreo());
+                ps.setInt(4, socio.getId());
+
+                return ps.executeUpdate() > 0;
+            }
+        }
+    }
+
+    public boolean eliminarSocio(Integer id_db) throws SQLException
+    {
+        String sql = "DELETE FROM socios WHERE id = ?";
+
+        try (Connection con = cDB.getConnection())
         {
-            System.out.println("Error dentro de SociosDAO en obtenerSiguienteID: " + sqlError.getMessage());
-            return -1;
+            if (con == null)
+            {
+                return false;
+            }
+
+            try (PreparedStatement ps = con.prepareStatement(sql))
+            {
+                ps.setInt(1, id_db);
+
+                return ps.executeUpdate() > 0;
+            }
         }
     }
 }
