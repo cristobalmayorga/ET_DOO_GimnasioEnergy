@@ -1,14 +1,14 @@
 package com.gimnasioenergy.Repository;
 
 import com.gimnasioenergy.DAO.MembresiaDAO;
-import com.gimnasioenergy.DAO.MembresiaDAOoracle;
+import com.gimnasioenergy.DAO.MembresiaDAOOracle;
 import com.gimnasioenergy.Modelo.Membresia;
 
 import java.util.ArrayList;
 
 public class MembresiaGestion
 {
-    private MembresiaDAO dao = new MembresiaDAOoracle();
+    private MembresiaDAO dao = new MembresiaDAOOracle();
 
     public boolean guardar(Membresia membresia)
     {

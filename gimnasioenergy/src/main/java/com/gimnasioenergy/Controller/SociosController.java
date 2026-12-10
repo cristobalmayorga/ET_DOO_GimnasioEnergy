@@ -1,6 +1,5 @@
 package com.gimnasioenergy.Controller;
 
-import java.util.ArrayList;
 
 public class SociosController 
 {

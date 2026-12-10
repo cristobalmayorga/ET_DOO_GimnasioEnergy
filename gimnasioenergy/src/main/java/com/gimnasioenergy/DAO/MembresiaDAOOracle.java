@@ -12,7 +12,7 @@ import com.gimnasioenergy.Modelo.PlanBasico;
 import com.gimnasioenergy.Modelo.PlanFull;
 import com.gimnasioenergy.Modelo.Socio;
 
-public class MembresiaDAOoracle implements MembresiaDAO
+public class MembresiaDAOOracle implements MembresiaDAO
 {
     private final ConexionDB conexion = new ConexionDB();
 

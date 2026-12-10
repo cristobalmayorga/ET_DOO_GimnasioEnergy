@@ -5,7 +5,7 @@ import java.util.ArrayList;
 
 import com.gimnasioenergy.Controller.MembresiaController;
 import com.gimnasioenergy.Controller.SociosController;
-import com.gimnasioenergy.DAO.MembresiaDAOoracle;
+import com.gimnasioenergy.DAO.MembresiaDAOOracle;
 import com.gimnasioenergy.DAO.SociosDAO;
 import com.gimnasioenergy.Modelo.Membresia;
 import com.gimnasioenergy.Modelo.Socio;
@@ -25,7 +25,7 @@ public class VistaPrincipal
     private TableView<Socio> tabla_socios;
     private TableView<Membresia> tabla_membresias;
     private SociosDAO sDAO = new SociosDAO();
-    private MembresiaDAOoracle mDAO = new MembresiaDAOoracle();
+    private MembresiaDAOOracle mDAO = new MembresiaDAOOracle();
     private ObservableList<Socio> ol_socios = FXCollections.observableArrayList();
     private ObservableList<Membresia> ol_membresias = FXCollections.observableArrayList();
     private VBox vb_tabla_socios;
@@ -171,6 +171,8 @@ public class VistaPrincipal
         columna_correo.setCellValueFactory(new PropertyValueFactory<>("correo"));
         columna_correo.setText("CORREO");
 
+        tabla_socios.getColumns().clear();
+
         tabla_socios.getColumns().setAll(columna_id, columna_rut, columna_nombre, columna_correo);
 
         tabla_socios.setItems(ol_socios);
@@ -245,7 +247,7 @@ public class VistaPrincipal
 
         tabla_membresias.setItems(ol_membresias);
 
-        ArrayList<Membresia> lista_membresias = mDAO.obtenerTodos();
+        ArrayList<Membresia> lista_membresias = mController.obtenerTodos();
 
         if (lista_membresias != null)
         {
