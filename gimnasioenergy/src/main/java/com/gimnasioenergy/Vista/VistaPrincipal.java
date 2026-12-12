@@ -12,6 +12,7 @@ import com.gimnasioenergy.Modelo.Socio;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -24,18 +25,19 @@ public class VistaPrincipal
 {   
     private TableView<Socio> tabla_socios;
     private TableView<Membresia> tabla_membresias;
-    private SociosDAO sDAO = new SociosDAO();
-    private MembresiaDAOOracle mDAO = new MembresiaDAOOracle();
+    private final SociosDAO sDAO = new SociosDAO();
+    private final MembresiaDAOOracle mDAO = new MembresiaDAOOracle();
     private ObservableList<Socio> ol_socios = FXCollections.observableArrayList();
     private ObservableList<Membresia> ol_membresias = FXCollections.observableArrayList();
     private VBox vb_tabla_socios;
     private VBox vb_tabla_membresias;
 
-    private SociosController sController = new SociosController();
-    private MembresiaController mController = new MembresiaController();
+    private final SociosController sController = new SociosController();
+    private final MembresiaController mController = new MembresiaController();
 
 
-    private Integer id_socio;
+    private Integer id_socio_tabla_java;
+    private Integer id_socio_db;
     private String rut_socio;
     private String nombre_socio;
     private String correo_socio;
@@ -52,6 +54,9 @@ public class VistaPrincipal
     private VBox vb_parametros_socio;
 
     private HBox hb_final;
+    private ArrayList<String> errores = new ArrayList<>();
+
+    private Alert alerta = new Alert(Alert.AlertType.ERROR);
 
     public HBox getVista() throws SQLException
     {
@@ -95,21 +100,36 @@ public class VistaPrincipal
         btn_actualizar_socio.setStyle("-fx-background-color: #00c3ff");
         btn_actualizar_socio.setOnAction(e -> 
         {
-            
+            try 
+            {
+                actualizarSocio();
+            } 
+            catch (Exception esc) 
+            {
+                return;
+            } 
+
         });
 
         btn_eliminar_socio = new Button("ELIMINAR");
         btn_eliminar_socio.setStyle("-fx-background-color: #ff0000a9");
         btn_eliminar_socio.setOnAction(e -> 
         {
-            
+            try 
+            {
+                eliminarSocio();
+            } 
+            catch (Exception exc) 
+            {
+                return;
+            }
         });
 
         btn_limpiar_socio = new Button("LIMPIAR");
-        btn_limpiar_socio.setStyle("-fx-background-color: #1403ff");
+        btn_limpiar_socio.setStyle("-fx-background-color: #beff0a");
         btn_limpiar_socio.setOnAction(e -> 
         {
-            
+            limpiarSocio();
         });
 
         vb_parametros_socio = new VBox(10, tf_rut_socio, tf_nombre_socio, tf_correo_socio, btn_agregar_socio, btn_actualizar_socio, btn_eliminar_socio, btn_limpiar_socio);
@@ -123,29 +143,59 @@ public class VistaPrincipal
                 rut_socio = tf_rut_socio.getText();
                 nombre_socio = tf_nombre_socio.getText();
                 correo_socio = tf_correo_socio.getText();
-                Integer id;
-                if (sController.ChkSocioValido(rut_socio, nombre_socio, correo_socio) == false)
-                {   
-                    System.out.println("No se pudo registrar el socio");
+
+                Socio socio = new Socio(rut_socio, nombre_socio, correo_socio);
+
+                errores = sController.guardar(socio);
+
+                if (!errores.isEmpty())
+                {
+                    mostrarAlerta((String.join("\n", errores)));
                     return;
                 }
 
-                id = sDAO.obtenerSiguienteID();
-
-                Socio socio = new Socio(id, rut_socio, nombre_socio, correo_socio);
-
-                tabla_socios.setItems(ol_socios);
-
-                boolean resultado = sDAO.addSocio(socio);
-
-                if (resultado == true)
-                {
-                    ol_socios.add(socio);
-                }
-
-                return;
+                ol_socios.setAll(sController.obtenerTodos());
             }
     /* Los botones que se encuentran en un lado de mebresias */
+            public void actualizarSocio() throws SQLException
+            {   
+
+                rut_socio = tf_rut_socio.getText();
+                nombre_socio = tf_nombre_socio.getText();
+                correo_socio = tf_correo_socio.getText();
+
+                Socio socio = new Socio(id_socio_db, rut_socio, nombre_socio, correo_socio);
+
+                errores = sController.actualizar(socio);
+
+                if (!errores.isEmpty())
+                {
+                    mostrarAlerta((String.join("\n", errores)));
+                    return;
+                }
+
+                ol_socios.setAll(sController.obtenerTodos());
+            }
+
+            public void eliminarSocio() throws SQLException
+            {   
+                boolean respuesta;
+
+                respuesta = sController.eliminar(id_socio_db);
+
+                if (respuesta == true)
+                {   
+                    int id = (int) id_socio_tabla_java;
+                    ol_socios.remove(id);
+                }
+            }
+
+            public void limpiarSocio()
+            {
+                tf_rut_socio.setText("");
+                tf_nombre_socio.setText("");
+                tf_correo_socio.setText("");
+            }
 
     public void parametrosMembresia()
     {
@@ -177,7 +227,7 @@ public class VistaPrincipal
 
         tabla_socios.setItems(ol_socios);
 
-        ArrayList<Socio> lista_socios = sDAO.getAllSocios();
+        ArrayList<Socio> lista_socios = sDAO.obtenerTodos();
 
         if (lista_socios != null)
         {
@@ -185,10 +235,31 @@ public class VistaPrincipal
             System.out.println("Las filas se registraron exitosamente dentro de la tabla de socios");
         }
 
+        tabla_socios.getSelectionModel().selectedItemProperty().addListener((obs, antiguo, nuevo) -> 
+        {
+            if (nuevo == null)
+            {
+                return;
+            }
+
+            id_socio_db = nuevo.getId();
+            id_socio_tabla_java = tabla_socios.getSelectionModel().getSelectedIndex();
+
+            rellenarCamposSocio(nuevo);
+
+        });
+
         vb_tabla_socios = new VBox(10, tabla_socios);
 
         return vb_tabla_socios;
     }
+
+                public void rellenarCamposSocio(Socio socio)
+                {
+                    tf_rut_socio.setText(socio.getRut());
+                    tf_nombre_socio.setText(socio.getNombre());
+                    tf_correo_socio.setText(socio.getCorreo());
+                }
 
     public VBox tablaMembresias() throws SQLException
     {
@@ -260,4 +331,11 @@ public class VistaPrincipal
         return vb_tabla_membresias;
     }
 
+    public void mostrarAlerta(String mensaje)
+    {
+        alerta.setTitle("Error");
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
+    }
 }

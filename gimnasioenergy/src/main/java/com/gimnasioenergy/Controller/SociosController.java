@@ -10,34 +10,72 @@ public class SociosController
 {
     private SociosGestion gestion = new SociosGestion();
 
-    public boolean ChkSocioValido(String rut, String nombre, String correo)
-    {
-        if (rut == null || rut.isBlank() || rut.length() > 10)
+    public ArrayList<String> ChkSocioValidoAgregar(String rut, String nombre, String correo) throws SQLException
+    {   
+        ArrayList<String> errores = new ArrayList<>();
+
+        if (rut == null || rut.isBlank() || rut.length() > 9)
         {
-            return false;
+            errores.add("El rut no puede estar vacio y su tamaño no puede ser mayor a 9 caracteres");
         }
 
         if (nombre == null || nombre.isBlank() || nombre.length() > 50)
         {
-            return false;
+            errores.add("El nombre no puede estar vacio y su tamaño no puede ser mayor a 50 caracteres");
         }
 
         if (correo == null || correo.isBlank() || correo.length() > 100)
         {
-            return false;
+            errores.add("El correo no puede estar vacio y su tamaño no puede ser mayor a 100 caracteres");
         }
 
-        return true;
+        if (gestion.atraparUniqueRut(rut))
+        {
+            errores.add("El rut introducido ya se encuentra registrado");
+        }
+
+        if (gestion.atraparUniqueCorreo(correo))
+        {
+            errores.add("El correo introducido ya se encuentra registrado");
+        }
+
+        return errores;
     }
 
-    public boolean guardar(Socio socio) throws SQLException
-    {
-        if (!ChkSocioValido(socio.getRut(), socio.getNombre(), socio.getCorreo()))
+    public ArrayList<String> ChkSocioValidoActualizar(String rut, String nombre, String correo) throws SQLException
+    {   
+        ArrayList<String> errores = new ArrayList<>();
+
+        if (rut == null || rut.isBlank() || rut.length() > 9)
         {
-            return false;
+            errores.add("El rut no puede estar vacio y su tamaño no puede ser mayor a 9 caracteres");
         }
 
-        return gestion.guardar(socio);
+        if (nombre == null || nombre.isBlank() || nombre.length() > 50)
+        {
+            errores.add("El nombre no puede estar vacio y su tamaño no puede ser mayor a 50 caracteres");
+        }
+
+        if (correo == null || correo.isBlank() || correo.length() > 100)
+        {
+            errores.add("El correo no puede estar vacio y su tamaño no puede ser mayor a 100 caracteres");
+        }
+
+        return errores;
+    }
+
+    public ArrayList<String> guardar(Socio socio) throws SQLException
+    {   
+        ArrayList<String> errores = ChkSocioValidoAgregar(socio.getRut(), socio.getNombre(), socio.getCorreo());
+
+        if (!errores.isEmpty())
+        {
+            return errores;
+        }
+
+        gestion.guardar(socio);
+
+        return errores;
     }
 
     public ArrayList<Socio> obtenerTodos() throws SQLException
@@ -45,19 +83,24 @@ public class SociosController
         return gestion.obtenerTodos();
     }
 
-    public boolean actualizar(Socio socio) throws SQLException
-    {
+    public ArrayList<String> actualizar(Socio socio) throws SQLException
+    {   
+        ArrayList<String> errores = ChkSocioValidoActualizar(socio.getRut(), socio.getNombre(), socio.getCorreo());
+
         if (socio.getId() == null)
-        {
-            return false;
+        {   
+            errores.add("Tiene que seleccionar un socio para actualizar");
+            return errores;
         }
 
-        if (!ChkSocioValido(socio.getRut(), socio.getNombre(), socio.getCorreo()))
+        if (!errores.isEmpty())
         {
-            return false;
+            return errores;
         }
 
-        return gestion.actualizar(socio);
+        gestion.actualizar(socio);
+
+        return errores;
     }
 
     public boolean eliminar(Integer id) throws SQLException

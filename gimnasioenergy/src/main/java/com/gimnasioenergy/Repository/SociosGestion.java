@@ -12,21 +12,37 @@ public class SociosGestion
 
     public boolean guardar(Socio socio) throws SQLException
     {
-        return dao.addSocio(socio);
+        return dao.guardar(socio);
     }
 
     public ArrayList<Socio> obtenerTodos() throws SQLException
     {
-        return dao.getAllSocios();
+        return dao.obtenerTodos();
     }
 
     public boolean actualizar(Socio socio) throws SQLException
     {
-        return dao.actualizarSocio(socio);
+        return dao.actualizar(socio);
     }
 
     public boolean eliminar(Integer id) throws SQLException
     {
-        return dao.eliminarSocio(id);
+        return dao.eliminar(id);
     }
+
+    public Integer obtenerIdActual() throws SQLException
+    {
+        return dao.obtenerIdActual();
+    }
+
+    public boolean atraparUniqueRut(String rut) throws SQLException
+    {
+        return dao.atraparUniqueRut(rut);
+    }
+
+    public boolean atraparUniqueCorreo(String correo) throws SQLException
+    {
+        return dao.atraparUniqueCorreo(correo);
+    }
+
 }

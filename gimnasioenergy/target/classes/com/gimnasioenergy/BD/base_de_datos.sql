@@ -15,6 +15,7 @@ create table socios
 );
 drop table socios cascade constraint;
 select nvl(max(id), 0) + 1 from socios;
+select * from socios;
 create table membresias
 (
     id numeric generated always as identity primary key,
@@ -84,4 +85,14 @@ create table plan_full
 
 insert into socios(rut, nombre, correo) values ('1234567-9', 'Jose manue de la Mercedes', 'juane12lito@gmail.com');
 
+commit;
+
+select nvl(max(id), 0) from socios;
 select * from socios;
+
+select
+s.rut as rut
+from socios s
+where rut = 'dad';
+
+select s.correo from socios s where s.correo = 'dada';
