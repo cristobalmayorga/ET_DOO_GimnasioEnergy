@@ -4,9 +4,8 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-public class ConexionDB 
+public class ConexionDB
 {
-    
     private final String USER = "usuario_desarrollador";
 
     private final String CONTRA = "123456";
@@ -15,23 +14,17 @@ public class ConexionDB
 
     public Connection getConnection() throws SQLException
     {
-        try 
+        try
         {
             Connection con = DriverManager.getConnection(URL, USER, CONTRA);
+
             return con;
-        } 
-        catch (SQLException SQLexception) 
+        }
+        catch (SQLException SQLexception)
         {
             System.out.println("Error dentro de ConexionDB: " + SQLexception.getMessage());
-            return null;
+
+            throw SQLexception;
         }
-        
-    }
-
-    public static void main(String[] args) throws SQLException
-    {
-        ConexionDB cDB = new ConexionDB();
-
-        cDB.getConnection();
     }
 }

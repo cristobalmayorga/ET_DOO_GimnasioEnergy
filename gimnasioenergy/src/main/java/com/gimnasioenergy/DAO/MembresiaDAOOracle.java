@@ -19,10 +19,15 @@ public class MembresiaDAOOracle implements MembresiaDAO
     @Override
     public boolean guardar(Membresia membresia)
     {
-        String sql = "insert into membresias (codigo, estado, precio_base, meses, tipo, id_socio) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO membresias (codigo, estado, precio_base, meses, tipo, id_socio) VALUES (?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = conexion.getConnection())
         {
+            if (conn == null)
+            {
+                return false;
+            }
+
             conn.setAutoCommit(false);
 
             try (PreparedStatement ps = conn.prepareStatement(sql, new String[]{"ID"}))
@@ -61,7 +66,7 @@ public class MembresiaDAOOracle implements MembresiaDAO
                 {
                     PlanBasico basico = (PlanBasico) membresia;
 
-                    String sqlBasico = "insert into plan_basico (membresia_id, dias_por_semana, acceso_casillero) VALUES (?, ?, ?)";
+                    String sqlBasico = "INSERT INTO plan_basico (membresia_id, dias_por_semana, acceso_casillero) VALUES (?, ?, ?)";
 
                     try (PreparedStatement psBasico = conn.prepareStatement(sqlBasico))
                     {
@@ -76,7 +81,7 @@ public class MembresiaDAOOracle implements MembresiaDAO
                 {
                     PlanFull full = (PlanFull) membresia;
 
-                    String sqlFull = "insert into plan_full (membresia_id, clases_grupales, entrenador_personal) VALUES (?, ?, ?)";
+                    String sqlFull = "INSERT INTO plan_full (membresia_id, clases_grupales, entrenador_personal) VALUES (?, ?, ?)";
 
                     try (PreparedStatement psFull = conn.prepareStatement(sqlFull))
                     {
@@ -106,7 +111,7 @@ public class MembresiaDAOOracle implements MembresiaDAO
         }
         catch (SQLException sqlException)
         {
-            System.out.println("ERROR dentro de membresiaDAOOracle: " + sqlException.getMessage());
+            System.out.println("ERROR dentro de MembresiaDAOOracle - guardar: " + sqlException.getMessage());
             return false;
         }
     }
@@ -126,55 +131,62 @@ public class MembresiaDAOOracle implements MembresiaDAO
                    + "LEFT JOIN plan_full f ON m.id = f.membresia_id "
                    + "ORDER BY m.id ASC";
 
-        try (Connection conn = conexion.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery())
+        try (Connection conn = conexion.getConnection())
         {
-            while (rs.next())
+            if (conn == null)
             {
-                Integer id = rs.getInt("id");
-                String codigo = rs.getString("codigo");
-                String estado = rs.getString("estado");
-                Double precio_base = rs.getDouble("precio_base");
-                Integer meses = rs.getInt("meses");
-                String tipo = rs.getString("tipo");
+                return null;
+            }
 
-                Socio socio = new Socio(
-                    rs.getInt("socio_id"),
-                    rs.getString("rut"),
-                    rs.getString("nombre"),
-                    rs.getString("correo")
-                );
-
-                if (tipo.equals("BASICO"))
+            try (PreparedStatement ps = conn.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery())
+            {
+                while (rs.next())
                 {
-                    PlanBasico basico = new PlanBasico(
-                        id,
-                        codigo,
-                        estado,
-                        precio_base,
-                        meses,
-                        socio,
-                        rs.getInt("dias_por_semana"),
-                        rs.getInt("acceso_casillero") == 1
+                    Integer id = rs.getInt("id");
+                    String codigo = rs.getString("codigo");
+                    String estado = rs.getString("estado");
+                    Double precio_base = rs.getDouble("precio_base");
+                    Integer meses = rs.getInt("meses");
+                    String tipo = rs.getString("tipo");
+
+                    Socio socio = new Socio(
+                        rs.getInt("socio_id"),
+                        rs.getString("rut"),
+                        rs.getString("nombre"),
+                        rs.getString("correo")
                     );
 
-                    lista.add(basico);
-                }
-                else if (tipo.equals("FULL"))
-                {
-                    PlanFull full = new PlanFull(
-                        id,
-                        codigo,
-                        estado,
-                        precio_base,
-                        meses,
-                        socio,
-                        rs.getInt("clases_grupales"),
-                        rs.getInt("entrenador_personal") == 1
-                    );
+                    if (tipo.equals("BASICO"))
+                    {
+                        PlanBasico basico = new PlanBasico(
+                            id,
+                            codigo,
+                            estado,
+                            precio_base,
+                            meses,
+                            socio,
+                            rs.getInt("dias_por_semana"),
+                            rs.getInt("acceso_casillero") == 1
+                        );
 
-                    lista.add(full);
+                        lista.add(basico);
+                    }
+                    else if (tipo.equals("FULL"))
+                    {
+                        PlanFull full = new PlanFull(
+                            id,
+                            codigo,
+                            estado,
+                            precio_base,
+                            meses,
+                            socio,
+                            rs.getInt("clases_grupales"),
+                            rs.getInt("entrenador_personal") == 1
+                        );
+
+                        lista.add(full);
+                    }
                 }
             }
         }
@@ -194,6 +206,11 @@ public class MembresiaDAOOracle implements MembresiaDAO
 
         try (Connection conn = conexion.getConnection())
         {
+            if (conn == null)
+            {
+                return false;
+            }
+
             conn.setAutoCommit(false);
 
             try (PreparedStatement ps = conn.prepareStatement(sql))
@@ -275,6 +292,11 @@ public class MembresiaDAOOracle implements MembresiaDAO
 
         try (Connection conn = conexion.getConnection())
         {
+            if (conn == null)
+            {
+                return false;
+            }
+
             conn.setAutoCommit(false);
 
             try (PreparedStatement psBasico = conn.prepareStatement(sqlBasico);

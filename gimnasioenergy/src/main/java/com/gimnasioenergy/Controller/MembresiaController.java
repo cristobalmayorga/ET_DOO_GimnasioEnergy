@@ -79,9 +79,14 @@ public class MembresiaController
     {
         ArrayList<Membresia> lista = gestion.obtenerTodos();
 
+        if (lista == null)
+        {
+            throw new IllegalStateException("No se pudieron consultar las membresias.");
+        }
+
         for (Membresia m : lista)
         {
-            if (m.getMem().equals(membresia.getMem()))
+            if (membresia.getMem() != null && membresia.getMem().equals(m.getMem()))
             {
                 continue;
             }
@@ -132,9 +137,17 @@ public class MembresiaController
             return errores;
         }
 
-        if (existeDuplicado(membresia))
+        try
         {
-            errores.add("El socio ya tiene una membresia pendiente del mismo tipo.");
+            if (existeDuplicado(membresia))
+            {
+                errores.add("El socio ya tiene una membresia pendiente del mismo tipo.");
+                return errores;
+            }
+        }
+        catch (IllegalStateException e)
+        {
+            errores.add(e.getMessage());
             return errores;
         }
 
@@ -160,13 +173,25 @@ public class MembresiaController
             return errores;
         }
 
+        if (membresia.getMem() == null)
+        {
+            errores.add("Debe seleccionar una membresia.");
+            return errores;
+        }
+
         ArrayList<Membresia> lista = gestion.obtenerTodos();
+
+        if (lista == null)
+        {
+            errores.add("No se pudieron consultar las membresias.");
+            return errores;
+        }
 
         Membresia anterior = null;
 
         for (Membresia m : lista)
         {
-            if (m.getMem().equals(membresia.getMem()))
+            if (membresia.getMem().equals(m.getMem()))
             {
                 anterior = m;
                 break;
@@ -194,9 +219,16 @@ public class MembresiaController
             errores.add("No se puede realizar ese cambio de estado.");
         }
 
-        if (membresia.getEstado().equals("Pendiente") && existeDuplicado(membresia))
+        try
         {
-            errores.add("El socio ya tiene una membresia pendiente del mismo tipo.");
+            if (membresia.getEstado().equals("Pendiente") && existeDuplicado(membresia))
+            {
+                errores.add("El socio ya tiene una membresia pendiente del mismo tipo.");
+            }
+        }
+        catch (IllegalStateException e)
+        {
+            errores.add(e.getMessage());
         }
 
         if (!errores.isEmpty())
@@ -214,19 +246,38 @@ public class MembresiaController
 
     public boolean eliminar(Integer id)
     {
+        if (id == null)
+        {
+            return false;
+        }
+
         return gestion.eliminar(id);
     }
 
     public Integer obtenerTotalMembresias()
     {
-        return gestion.obtenerTodos().size();
+        ArrayList<Membresia> lista = gestion.obtenerTodos();
+
+        if (lista == null)
+        {
+            throw new IllegalStateException("No se pudieron consultar las membresias.");
+        }
+
+        return lista.size();
     }
 
     public Double obtenerTotalMensualidades()
     {
+        ArrayList<Membresia> lista = gestion.obtenerTodos();
+
+        if (lista == null)
+        {
+            throw new IllegalStateException("No se pudieron consultar las membresias.");
+        }
+
         Double total = 0.0;
 
-        for (Membresia m : gestion.obtenerTodos())
+        for (Membresia m : lista)
         {
             total = total + m.getCalcularMensualidad();
         }

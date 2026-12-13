@@ -1,98 +1,100 @@
-create table socios
+CREATE TABLE socios
 (
-    id numeric generated always as identity primary key,
+    id NUMERIC GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
-    rut varchar2(9) not null,
+    rut VARCHAR2(9) NOT NULL,
 
-    nombre varchar2(50) not null,
+    nombre VARCHAR2(50) NOT NULL,
 
-    correo varchar2(100) not null,
+    correo VARCHAR2(100) NOT NULL,
 
-    constraint uq_socio_rut unique(rut),
+    CONSTRAINT uq_socio_rut UNIQUE (rut),
 
-    constraint uq_socio_correo unique(correo)
-
-);
-drop table socios cascade constraint;
-select nvl(max(id), 0) + 1 from socios;
-select * from socios;
-create table membresias
-(
-    id numeric generated always as identity primary key,
-
-    codigo varchar2(20) not null,
-
-    estado varchar2(15) not null,
-
-    precio_base numeric(10) not null,
-
-    meses numeric (10) not null,
-
-    tipo varchar2(20) not null,
-
-    id_socio numeric constraint fk_membresias_id_socio references socios(id) not null,
-
-    constraint uq_membresias_codigo unique (codigo),
-
-    constraint chk_membresias_estado_valido check (estado in ('Pendiente', 'Activa', 'Finalizada')),
-
-    constraint chk_membresias_precio_base_valido check (precio_base >= 0),
-
-    constraint chk_membresias_meses_valido check (meses >= 0),
-
-    constraint chk_membresias_id_socio_valido check (id_socio > 0)
-
+    CONSTRAINT uq_socio_correo UNIQUE (correo)
 );
 
-/* En membresias revisa a que se refiere con el tipo, porque por el momento yo no lo se */
 
-
-create table plan_basico
+CREATE TABLE membresias
 (
-    id numeric generated always as identity primary key,
+    id NUMERIC GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
-    membresia_id numeric constraint fk_plan_basico_id_membresia references membresias(id) not null,
+    codigo VARCHAR2(7) NOT NULL,
 
-    dias_por_semana numeric(1) not null,
+    estado VARCHAR2(15) NOT NULL,
 
-    acceso_casillero numeric(1) not null,
+    precio_base NUMERIC(10) NOT NULL,
 
-    constraint chk_plan_basico_id_membresia check (membresia_id > 0),
+    meses NUMERIC(10) NOT NULL,
 
-    constraint chk_plan_basico_dias_por_semana check (dias_por_semana between 1 and 5),
+    tipo VARCHAR2(20) NOT NULL,
 
-    constraint chk_plan_basico_acceso_casillero check (acceso_casillero in (1, 0))
+    id_socio NUMERIC CONSTRAINT fk_membresias_id_socio
+    REFERENCES socios(id) NOT NULL,
 
+    CONSTRAINT uq_membresias_codigo UNIQUE (codigo),
+
+    CONSTRAINT chk_membresias_estado_valido
+    CHECK (estado IN ('Pendiente', 'Activa', 'Finalizada')),
+
+    CONSTRAINT chk_membresias_precio_base_valido
+    CHECK (precio_base BETWEEN 10000 AND 50000),
+
+    CONSTRAINT chk_membresias_meses_valido
+    CHECK (meses BETWEEN 1 AND 12),
+
+    CONSTRAINT chk_membresias_id_socio_valido
+    CHECK (id_socio > 0),
+
+    CONSTRAINT chk_membresias_tipo_valido
+    CHECK (tipo IN ('BASICO', 'FULL'))
 );
 
-create table plan_full
+
+CREATE TABLE plan_basico
 (
-    id numeric generated always as identity primary key,
+    id NUMERIC GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
-    membresia_id numeric constraint fk_plan_full_id_membresia references membresias(id) not null,
+    membresia_id NUMERIC CONSTRAINT fk_plan_basico_id_membresia
+    REFERENCES membresias(id) NOT NULL,
 
-    clases_grupales numeric(2) not null,
+    dias_por_semana NUMERIC(1) NOT NULL,
 
-    entrenador_personal numeric(1) not null,
+    acceso_casillero NUMERIC(1) NOT NULL,
 
-    constraint chk_plan_full_id_membresia check (membresia_id > 0),
+    CONSTRAINT uq_plan_basico_membresia
+    UNIQUE (membresia_id),
 
-    constraint chk_plan_full_clases_grupales check (clases_grupales between 1 and 20),
+    CONSTRAINT chk_plan_basico_id_membresia
+    CHECK (membresia_id > 0),
 
-    constraint chk_plan_full_entrenador_personal check (entrenador_personal in (1, 0))
+    CONSTRAINT chk_plan_basico_dias_por_semana
+    CHECK (dias_por_semana BETWEEN 1 AND 5),
 
+    CONSTRAINT chk_plan_basico_acceso_casillero
+    CHECK (acceso_casillero IN (1, 0))
 );
 
-insert into socios(rut, nombre, correo) values ('1234567-9', 'Jose manue de la Mercedes', 'juane12lito@gmail.com');
 
-commit;
+CREATE TABLE plan_full
+(
+    id NUMERIC GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
-select nvl(max(id), 0) from socios;
-select * from socios;
+    membresia_id NUMERIC CONSTRAINT fk_plan_full_id_membresia
+    REFERENCES membresias(id) NOT NULL,
 
-select
-s.rut as rut
-from socios s
-where rut = 'dad';
+    clases_grupales NUMERIC(2) NOT NULL,
 
-select s.correo from socios s where s.correo = 'dada';
+    entrenador_personal NUMERIC(1) NOT NULL,
+
+    CONSTRAINT uq_plan_full_membresia
+    UNIQUE (membresia_id),
+
+    CONSTRAINT chk_plan_full_id_membresia
+    CHECK (membresia_id > 0),
+
+    CONSTRAINT chk_plan_full_clases_grupales
+    CHECK (clases_grupales BETWEEN 1 AND 20),
+
+    CONSTRAINT chk_plan_full_entrenador_personal
+    CHECK (entrenador_personal IN (1, 0))
+);

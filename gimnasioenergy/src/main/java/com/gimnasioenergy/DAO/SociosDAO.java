@@ -30,15 +30,13 @@ public class SociosDAO
                 ps.setString(2, socio.getNombre());
                 ps.setString(3, socio.getCorreo());
 
-                ps.executeUpdate();
-
-                return true;
+                return ps.executeUpdate() > 0;
             }
-            catch(SQLException sqlError)
-            {
-                System.out.println("Error dentro de SociosDAO - guardar: " + sqlError.getMessage());
-                return false;
-            }
+        }
+        catch (SQLException sqlError)
+        {
+            System.out.println("Error dentro de SociosDAO - guardar: " + sqlError.getMessage());
+            return false;
         }
     }
 
@@ -77,7 +75,7 @@ public class SociosDAO
 
     public boolean actualizar(Socio socio) throws SQLException
     {
-        String sql = "update socios set rut = ?, nombre = ?, correo = ? where id = ?";
+        String sql = "UPDATE socios SET rut = ?, nombre = ?, correo = ? WHERE id = ?";
 
         try (Connection con = cDB.getConnection())
         {
@@ -95,18 +93,17 @@ public class SociosDAO
 
                 return ps.executeUpdate() > 0;
             }
-            catch(SQLException sqlError)
-            {
-                System.out.println("Error dentro de SociosDAO - actualizarSocio: " + sqlError.getMessage());
-                return false;
-            }
         }
-
+        catch (SQLException sqlError)
+        {
+            System.out.println("Error dentro de SociosDAO - actualizarSocio: " + sqlError.getMessage());
+            return false;
+        }
     }
 
     public boolean eliminar(Integer id_db) throws SQLException
     {
-        String sql = "delete from socios where id = ?";
+        String sql = "DELETE FROM socios WHERE id = ?";
 
         try (Connection con = cDB.getConnection())
         {
@@ -121,108 +118,86 @@ public class SociosDAO
 
                 return ps.executeUpdate() > 0;
             }
-            catch(SQLException sqlError)
-            {
-                System.out.println("Error dentro de SociosDAO - delete: " + sqlError.getMessage());
-                return false;
-            }
+        }
+        catch (SQLException sqlError)
+        {
+            System.out.println("Error dentro de SociosDAO - delete: " + sqlError.getMessage());
+            return false;
         }
     }
 
     public Integer obtenerIdActual() throws SQLException
     {
-        final String sql_statement = "select nvl(max(id), 0) from socios";
+        final String sql_statement = "SELECT NVL(MAX(id), 0) FROM socios";
 
-        Connection con = cDB.getConnection();
-
-        Integer id;
-
-        if (con == null)
+        try (Connection con = cDB.getConnection())
         {
-            return -1;
+            if (con == null)
+            {
+                return -1;
+            }
+
+            try (PreparedStatement ps = con.prepareStatement(sql_statement);
+                 ResultSet rs = ps.executeQuery())
+            {
+                if (rs.next())
+                {
+                    return rs.getInt(1);
+                }
+
+                return -1;
+            }
         }
-
-        try 
-        (
-            PreparedStatement ps = con.prepareStatement(sql_statement);
-            ResultSet rs = ps.executeQuery();
-        ) 
+        catch (SQLException sqlError)
         {
-            rs.next();
-
-            id = rs.getInt(1);
-
-            return id;
-        } 
-        catch (SQLException sqlError) 
-        {
-            System.out.println("Error dentro de SociosDAO - obtenerSiguienteID: " + sqlError.getMessage());
+            System.out.println("Error dentro de SociosDAO - obtenerIdActual: " + sqlError.getMessage());
             return -1;
         }
     }
 
     public boolean atraparUniqueRut(String rut) throws SQLException
     {
-        Connection con = cDB.getConnection();
-
-        final String sql_statement = "select\r\n" + //
-                                     "s.rut as rut\r\n" + //
-                                     "from socios s\r\n" + //
-                                     "where rut = ?";
-
-        String rut_consulta;
-
-        if (con == null)
-        {
-            return false;
-        }
-
-        try 
-        (
-            PreparedStatement ps = con.prepareStatement(sql_statement);
-        ) 
-        {
-            ps.setString(1, rut);
-
-            try 
-            (
-                ResultSet rs = ps.executeQuery();
-            ) 
-            {
-                boolean resultado = rs.next();
-
-                if (resultado == true)
-                {
-                    System.out.println("El rut ya esta ocupado");
-                }
-                else
-                {
-                    System.out.println("El rut no esta ocupado");
-                }
-                return resultado;
-            }   
-            catch (SQLException sqlError) 
-            {
-                System.out.println("Errror dentro de SociosDAO - atraparUniqueRut: " + sqlError.getMessage());
-                return false;
-            }
-        } 
-        catch (SQLException sqlError) 
-        {
-            System.out.println("Errror dentro de SociosDAO - atraparUniqueRut: " + sqlError.getMessage());
-            return false;
-        }
-    }
-
-    public boolean atraparUniqueCorreo(String correo)
-    {
-        final String sql_statement = "select s.correo from socios s where s.correo = ?";
+        final String sql_statement = "SELECT rut FROM socios WHERE rut = ?";
 
         try (Connection con = cDB.getConnection())
         {
             if (con == null)
             {
-                return false;
+                throw new SQLException("No se pudo conectar a Oracle.");
+            }
+
+            try (PreparedStatement ps = con.prepareStatement(sql_statement))
+            {
+                ps.setString(1, rut);
+
+                try (ResultSet rs = ps.executeQuery())
+                {
+                    boolean resultado = rs.next();
+
+                    if (resultado == true)
+                    {
+                        System.out.println("El rut ya esta ocupado");
+                    }
+                    else
+                    {
+                        System.out.println("El rut no esta ocupado");
+                    }
+
+                    return resultado;
+                }
+            }
+        }
+    }
+
+    public boolean atraparUniqueCorreo(String correo) throws SQLException
+    {
+        final String sql_statement = "SELECT correo FROM socios WHERE correo = ?";
+
+        try (Connection con = cDB.getConnection())
+        {
+            if (con == null)
+            {
+                throw new SQLException("No se pudo conectar a Oracle.");
             }
 
             try (PreparedStatement ps = con.prepareStatement(sql_statement))
@@ -233,7 +208,7 @@ public class SociosDAO
                 {
                     boolean resultado = rs.next();
 
-                    if (resultado)
+                    if (resultado == true)
                     {
                         System.out.println("El correo ya esta ocupado");
                     }
@@ -246,11 +221,5 @@ public class SociosDAO
                 }
             }
         }
-        catch (SQLException sqlError)
-        {
-            System.out.println("Error dentro de SociosDAO - atraparUniqueCorreo: " + sqlError.getMessage());
-            return false;
-        }
     }
-
 }
