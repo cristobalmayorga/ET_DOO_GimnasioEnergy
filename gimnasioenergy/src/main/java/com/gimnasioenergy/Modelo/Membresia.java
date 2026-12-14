@@ -1,3 +1,4 @@
+
 package com.gimnasioenergy.Modelo;
 
 public abstract class Membresia implements GeneradorDetalleCobro
@@ -102,7 +103,7 @@ public abstract class Membresia implements GeneradorDetalleCobro
     }
 
     public Integer getSocio_id()
-    {   
+    {
         return socio.getId();
     }
 
@@ -120,5 +121,5 @@ public abstract class Membresia implements GeneradorDetalleCobro
     {
         return socio.getCorreo();
     }
- 
+    
 }
