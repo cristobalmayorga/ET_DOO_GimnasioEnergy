@@ -9,10 +9,11 @@ import java.util.ArrayList;
 import com.gimnasioenergy.ConexionDB.ConexionDB;
 import com.gimnasioenergy.Modelo.Socio;
 
-public class SociosDAO
+public class SociosDAO implements SociosDAOinterface
 {
     private ConexionDB cDB = new ConexionDB();
 
+    @Override
     public boolean guardar(Socio socio) throws SQLException
     {
         String sql = "INSERT INTO socios (rut, nombre, correo) VALUES (?, ?, ?)";
@@ -40,6 +41,7 @@ public class SociosDAO
         }
     }
 
+    @Override
     public ArrayList<Socio> obtenerTodos() throws SQLException
     {
         ArrayList<Socio> lista_socios = new ArrayList<>();
@@ -73,6 +75,7 @@ public class SociosDAO
         return lista_socios;
     }
 
+    @Override
     public boolean actualizar(Socio socio) throws SQLException
     {
         String sql = "UPDATE socios SET rut = ?, nombre = ?, correo = ? WHERE id = ?";
@@ -101,6 +104,7 @@ public class SociosDAO
         }
     }
 
+    @Override
     public boolean eliminar(Integer id_db) throws SQLException
     {
         String sql = "DELETE FROM socios WHERE id = ?";
@@ -126,6 +130,7 @@ public class SociosDAO
         }
     }
 
+    @Override
     public Integer obtenerIdActual() throws SQLException
     {
         final String sql_statement = "SELECT NVL(MAX(id), 0) FROM socios";
@@ -155,6 +160,7 @@ public class SociosDAO
         }
     }
 
+    @Override
     public boolean atraparUniqueRut(String rut) throws SQLException
     {
         final String sql_statement = "SELECT rut FROM socios WHERE rut = ?";
@@ -189,6 +195,7 @@ public class SociosDAO
         }
     }
 
+    @Override
     public boolean atraparUniqueCorreo(String correo) throws SQLException
     {
         final String sql_statement = "SELECT correo FROM socios WHERE correo = ?";

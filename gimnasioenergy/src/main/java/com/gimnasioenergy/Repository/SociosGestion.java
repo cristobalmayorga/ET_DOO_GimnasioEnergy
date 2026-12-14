@@ -4,11 +4,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 
 import com.gimnasioenergy.DAO.SociosDAO;
+import com.gimnasioenergy.DAO.SociosDAOinterface;
 import com.gimnasioenergy.Modelo.Socio;
 
 public class SociosGestion
 {
-    private SociosDAO dao = new SociosDAO();
+    private SociosDAOinterface dao = new SociosDAO();
 
     public boolean guardar(Socio socio) throws SQLException
     {

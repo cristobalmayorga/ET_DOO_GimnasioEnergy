@@ -14,9 +14,9 @@ public class SociosController
     {
         ArrayList<String> errores = new ArrayList<>();
 
-        if (rut == null || rut.isBlank() || rut.length() > 10)
+        if (rut == null || rut.isBlank() || rut.length() > 9)
         {
-            errores.add("El rut no puede estar vacio y su tamaño no puede ser mayor a 10 caracteres");
+            errores.add("El rut no puede estar vacio y su tamaño no puede ser mayor a 9 caracteres");
         }
 
         if (nombre == null || nombre.isBlank() || nombre.length() > 50)
